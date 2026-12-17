@@ -12,14 +12,17 @@ spec:
     metadata:
       labels:
         app: kubeshield
-        component: database-init
+        component: database-admin
 
-    spec:
+  spec:
+      serviceAccountName: kubeshield-database-sa
+      automountServiceAccountToken: false
       restartPolicy: Never
+
 
       containers:
         - name: database-init
-          image: kubeshield:v3
+          image: kubeshield:v5
           imagePullPolicy: Never
 
           command:

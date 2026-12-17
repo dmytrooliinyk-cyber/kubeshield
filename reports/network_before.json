@@ -1,0 +1,70 @@
+{
+    "timestamp": "2026-12-17T14:25:06.539905+00:00",
+    "mode": "baseline",
+    "total_tests": 7,
+    "passed": 0,
+    "failed": 7,
+    "results": [
+        {
+            "source": "trusted-client",
+            "destination": "kubeshield-service",
+            "port": 80,
+            "expected": "ALLOW",
+            "actual": "ERROR",
+            "passed": false,
+            "duration_ms": 88.91
+        },
+        {
+            "source": "trusted-client",
+            "destination": "postgres",
+            "port": 5432,
+            "expected": "ALLOW",
+            "actual": "ERROR",
+            "passed": false,
+            "duration_ms": 90.92
+        },
+        {
+            "source": "untrusted-client",
+            "destination": "kubeshield-service",
+            "port": 80,
+            "expected": "ALLOW",
+            "actual": "ERROR",
+            "passed": false,
+            "duration_ms": 95.88
+        },
+        {
+            "source": "untrusted-client",
+            "destination": "postgres",
+            "port": 5432,
+            "expected": "ALLOW",
+            "actual": "ERROR",
+            "passed": false,
+            "duration_ms": 88.17
+        },
+        {
+            "source": "deployment/kubeshield-api",
+            "destination": "postgres",
+            "port": 5432,
+            "expected": "ALLOW",
+            "actual": "ERROR",
+            "passed": false,
+            "duration_ms": 88.68
+        },
+        {
+            "source": "trusted-client",
+            "destination": "kubeshield-service",
+            "check": "DNS resolution",
+            "expected": "DNS_OK",
+            "actual": "DNS_ERROR",
+            "passed": false
+        },
+        {
+            "source": "untrusted-client",
+            "destination": "postgres",
+            "check": "DNS resolution",
+            "expected": "DNS_OK",
+            "actual": "DNS_ERROR",
+            "passed": false
+        }
+    ]
+}
