@@ -14,7 +14,7 @@ spec:
         app: kubeshield
         component: database-admin
 
-  spec:
+    spec:
       serviceAccountName: kubeshield-database-sa
       automountServiceAccountToken: false
       restartPolicy: Never
