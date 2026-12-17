@@ -1,0 +1,134 @@
+{
+    "uid": "kubeshield-runtime",
+    "title": "KubeShield Runtime Security",
+    "schemaVersion": 39,
+    "version": 1,
+    "editable": true,
+    "refresh": "5s",
+    "tags": [
+        "kubeshield",
+        "security",
+        "monitoring"
+    ],
+    "time": {
+        "from": "now-15m",
+        "to": "now"
+    },
+    "panels": [
+        {
+            "id": 1,
+            "type": "stat",
+            "title": "High Severity Findings",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "kubeshield-prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 8,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "kubeshield_runtime_findings{severity=\"high\"}",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "type": "stat",
+            "title": "Total Findings",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "kubeshield-prometheus"
+            },
+            "gridPos": {
+                "x": 8,
+                "y": 0,
+                "w": 8,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum(kubeshield_runtime_findings)",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "type": "stat",
+            "title": "Scan Success",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "kubeshield-prometheus"
+            },
+            "gridPos": {
+                "x": 16,
+                "y": 0,
+                "w": 8,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "kubeshield_runtime_scan_success",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "type": "timeseries",
+            "title": "Findings by Severity",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "kubeshield-prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 5,
+                "w": 24,
+                "h": 9
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "kubeshield_runtime_findings",
+                    "legendFormat": "{{severity}} ({{mode}})"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "type": "timeseries",
+            "title": "Scanned Kubernetes Resources",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "kubeshield-prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 14,
+                "w": 24,
+                "h": 8
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "kubeshield_runtime_pods_scanned",
+                    "legendFormat": "Pods"
+                },
+                {
+                    "refId": "B",
+                    "expr": "kubeshield_runtime_events_scanned",
+                    "legendFormat": "Events"
+                }
+            ]
+        }
+    ]
+}

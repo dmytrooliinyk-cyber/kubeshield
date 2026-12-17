@@ -1,0 +1,48 @@
+groups:
+
+  - name: kubeshield-runtime-security
+
+    rules:
+
+      - alert: KubeShieldDemoHighFindings
+
+        expr: |
+          kubeshield_runtime_findings{severity="high",mode="offline"} > 0
+          and on(instance,job,mode)
+          kubeshield_runtime_scan_success == 1
+
+        for: 15s
+
+        labels:
+          severity: high
+          environment: demo
+
+        annotations:
+          summary: "High findings in KubeShield test snapshot"
+          description: "The demo runtime detector reports high-severity findings."
+
+      - alert: KubeShieldRuntimeScanFailed
+
+        expr: kubeshield_runtime_scan_success == 0
+
+        for: 15s
+
+        labels:
+          severity: high
+
+        annotations:
+          summary: "Runtime security scan failed"
+          description: "The exporter could not complete its latest scan."
+
+      - alert: KubeShieldExporterDown
+
+        expr: up{job="kubeshield-runtime"} == 0
+
+        for: 15s
+
+        labels:
+          severity: critical
+
+        annotations:
+          summary: "KubeShield exporter is unavailable"
+          description: "Prometheus cannot collect KubeShield metrics."
