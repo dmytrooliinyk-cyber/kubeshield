@@ -1,0 +1,71 @@
+{
+    "events": [
+        {
+            "metadata": {
+                "namespace": "kubeshield"
+            },
+            "involvedObject": {
+                "kind": "ReplicaSet",
+                "name": "sample-workload"
+            },
+            "type": "Warning",
+            "reason": "FailedCreate",
+            "message": "Pod creation forbidden: violates PodSecurity policy"
+        },
+        {
+            "metadata": {
+                "namespace": "kubeshield"
+            },
+            "involvedObject": {
+                "kind": "Pod",
+                "name": "network-test"
+            },
+            "type": "Warning",
+            "reason": "FailedCreatePodSandBox",
+            "message": "Container network initialization failed"
+        }
+    ],
+    "pods": [
+        {
+            "metadata": {
+                "name": "unstable-backend",
+                "namespace": "kubeshield"
+            },
+            "status": {
+                "containerStatuses": [
+                    {
+                        "name": "api",
+                        "restartCount": 6,
+                        "state": {
+                            "waiting": {
+                                "reason": "CrashLoopBackOff"
+                            }
+                        },
+                        "lastState": {
+                            "terminated": {
+                                "reason": "OOMKilled"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "metadata": {
+                "name": "healthy-backend",
+                "namespace": "kubeshield"
+            },
+            "status": {
+                "containerStatuses": [
+                    {
+                        "name": "api",
+                        "restartCount": 0,
+                        "state": {
+                            "running": {}
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

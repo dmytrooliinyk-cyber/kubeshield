@@ -1,0 +1,55 @@
+{
+    "timestamp": "2026-12-17T17:26:36.111932+00:00",
+    "mode": "offline",
+    "events_scanned": 2,
+    "pods_scanned": 2,
+    "total_findings": 5,
+    "summary": {
+        "critical": 0,
+        "high": 3,
+        "medium": 2,
+        "low": 0
+    },
+    "findings": [
+        {
+            "rule": "RT001",
+            "severity": "high",
+            "category": "security",
+            "resource": "kubeshield/ReplicaSet/sample-workload",
+            "message": "Pod creation forbidden: violates PodSecurity policy",
+            "recommendation": "Review admission policies and permissions"
+        },
+        {
+            "rule": "RT005",
+            "severity": "high",
+            "category": "availability",
+            "resource": "kubeshield/Pod/unstable-backend/api",
+            "message": "Container repeatedly crashes",
+            "recommendation": "Inspect container logs and configuration"
+        },
+        {
+            "rule": "RT006",
+            "severity": "high",
+            "category": "availability",
+            "resource": "kubeshield/Pod/unstable-backend/api",
+            "message": "Container was terminated due to memory pressure",
+            "recommendation": "Review memory limits and resource consumption"
+        },
+        {
+            "rule": "RT002",
+            "severity": "medium",
+            "category": "availability",
+            "resource": "kubeshield/Pod/network-test",
+            "message": "Container network initialization failed",
+            "recommendation": "Inspect CNI and container runtime"
+        },
+        {
+            "rule": "RT007",
+            "severity": "medium",
+            "category": "availability",
+            "resource": "kubeshield/Pod/unstable-backend/api",
+            "message": "Container restarted 6 times",
+            "recommendation": "Investigate repeated container restarts"
+        }
+    ]
+}
