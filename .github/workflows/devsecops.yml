@@ -1,0 +1,222 @@
+name: KubeShield DevSecOps Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+
+  tests:
+
+    name: Python Unit Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Create reports directory
+        run: mkdir -p ci-reports
+
+      - name: Run unit tests
+        run: |
+          python -m pytest tests/ -v \
+            --junitxml=ci-reports/pytest.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-test-results
+          path: ci-reports/
+          retention-days: 14
+
+
+  manifests:
+
+    name: Kubernetes Manifest Validation
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Create reports directory
+        run: mkdir -p ci-reports
+
+      - name: Validate Kubernetes manifests
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/kubernetes:/manifests:ro" \
+            ghcr.io/yannh/kubeconform:v0.8.0-alpine \
+            -strict \
+            -summary \
+            -kubernetes-version 1.37.0 \
+            -output json \
+            /manifests > ci-reports/kubeconform.json
+
+      - name: Validate Docker Compose
+        env:
+          KUBESHIELD_GRAFANA_PASSWORD: ci-validation-placeholder
+
+        run: |
+          docker compose -f compose.monitoring.yaml config --quiet
+
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubernetes-validation
+          path: ci-reports/
+          retention-days: 14
+
+
+  security:
+
+    name: Source and Dependency Security
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install security scanners
+        run: |
+          python -m pip install "bandit>=1.8,<2" "pip-audit>=2.9,<3"
+
+      - name: Create reports directory
+        run: mkdir -p ci-reports
+
+      - name: Run Bandit SAST scan
+        run: |
+          bandit -r main.py database.py models.py incidents.py scripts/ \
+            -ll \
+            -f json \
+            -o ci-reports/bandit.json
+
+      - name: Audit backend dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          pip-audit -r requirements.txt \
+            -f json \
+            -o ci-reports/backend-dependencies.json
+
+      - name: Audit monitoring dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          pip-audit -r requirements-monitoring.txt \
+            -f json \
+            -o ci-reports/monitoring-dependencies.json
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-security-reports
+          path: ci-reports/
+          retention-days: 14
+
+
+  images:
+
+    name: Container Security - ${{ matrix.component }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        include:
+          - component: backend
+            dockerfile: Dockerfile
+
+          - component: exporter
+            dockerfile: monitoring/Dockerfile
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Create reports directory
+        run: mkdir -p ci-reports
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -f "${{ matrix.dockerfile }}" \
+            -t "kubeshield-${{ matrix.component }}:ci" .
+
+      - name: Export Docker image
+        run: |
+          docker save \
+            "kubeshield-${{ matrix.component }}:ci" \
+            -o "$RUNNER_TEMP/image.tar"
+
+      - name: Scan image with Trivy
+        run: |
+          docker run --rm \
+            -v "$RUNNER_TEMP:/scan:ro" \
+            -v "$GITHUB_WORKSPACE/ci-reports:/reports" \
+            aquasec/trivy:0.77.0 \
+            image \
+            --input /scan/image.tar \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --format json \
+            --output /reports/trivy.json \
+            --exit-code 1 \
+            --timeout 10m
+
+      - name: Upload container security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-${{ matrix.component }}
+          path: ci-reports/
+          retention-days: 14

@@ -5,7 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir prometheus-client==0.27.0
+COPY requirements-monitoring.txt .
+
+RUN pip install --no-cache-dir -r requirements-monitoring.txt
 
 COPY scripts/runtime_security.py ./scripts/
 COPY scripts/runtime_metrics.py ./scripts/
