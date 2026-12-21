@@ -7,6 +7,8 @@ WORKDIR /app
 
 COPY requirements-monitoring.txt .
 
+RUN python -m pip install --no-cache-dir --upgrade pip "setuptools>=84.1.0"
+
 RUN pip install --no-cache-dir -r requirements-monitoring.txt
 
 COPY scripts/runtime_security.py ./scripts/

@@ -178,10 +178,10 @@ def audit_container(resource, container, pod_spec):
 
     resources = container.get("resources", {})
 
-    requests = resources.get("requests", {})
+    resource_requests = resources.get("requests", {})
     limits = resources.get("limits", {})
 
-    if not requests.get("cpu") or not requests.get("memory"):
+    if not resource_requests.get("cpu") or not resource_requests.get("memory"):
 
         add(
             "KS008",

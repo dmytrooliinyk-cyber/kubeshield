@@ -1,3 +1,8 @@
+if __package__:
+    from .http_client import open_http
+else:
+    from http_client import open_http
+
 import argparse
 import json
 import math
@@ -7,14 +12,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean
-from urllib.request import urlopen
 from urllib.error import HTTPError
 
 def send_request(url):
     start = time.perf_counter()
 
     try:
-        with urlopen(url, timeout=5) as response:
+        with open_http(url, timeout=5) as response:
             data = json.loads(response.read())
             return {
                 "success": 200 <= response.status < 300,

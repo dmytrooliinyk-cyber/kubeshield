@@ -1,7 +1,12 @@
+if __package__:
+    from .http_client import open_http
+else:
+    from http_client import open_http
+
 import argparse
 import json
 
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 
 INCIDENTS = [
@@ -60,7 +65,7 @@ def seed_incidents(base_url):
                 method="POST"
             )
 
-            with urlopen(request, timeout=10) as response:
+            with open_http(request, timeout=10) as response:
                 result = json.loads(response.read())
 
             successful += 1

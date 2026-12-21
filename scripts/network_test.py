@@ -1,8 +1,12 @@
+if __package__:
+    from .http_client import open_http
+else:
+    from http_client import open_http
+
 import argparse
 import json
 import time
 from collections import Counter
-from urllib.request import urlopen
 
 
 def test_network(url, requests_count):
@@ -18,7 +22,7 @@ def test_network(url, requests_count):
         try:
             start = time.perf_counter()
 
-            with urlopen(url, timeout=5) as response:
+            with open_http(url, timeout=5) as response:
                 data = json.loads(response.read())
                 status = response.status
 

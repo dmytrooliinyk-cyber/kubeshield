@@ -1,7 +1,12 @@
+if __package__:
+    from .http_client import open_http
+else:
+    from http_client import open_http
+
 import argparse
 import json
 
-from urllib.request import Request, urlopen
+from urllib.request import Request
 from urllib.error import HTTPError
 
 
@@ -22,7 +27,7 @@ def request(base_url, path, method="GET", data=None):
     )
 
     try:
-        with urlopen(req, timeout=10) as response:
+        with open_http(req, timeout=10) as response:
 
             return (
                 response.status,
