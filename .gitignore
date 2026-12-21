@@ -5,9 +5,11 @@ __pycache__/
 .env.*
 *.pem
 *.key
-kubeconfigci-reports/
+kubeconfig
+ci-reports/
 .pytest_cache/
 reports/runtime_live.json
 reports/security_audit.json
 reports/container_before_hardening.txt
 reports/container_after_hardening.txt
+
