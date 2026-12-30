@@ -1,15 +1,17 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /app
 
+RUN apk upgrade --no-cache
+
 COPY requirements-monitoring.txt .
 
-RUN python -m pip install --no-cache-dir --upgrade pip "setuptools>=84.1.0"
-
-RUN pip install --no-cache-dir -r requirements-monitoring.txt
+# pip bundles an old setuptools and is not needed at runtime
+RUN pip install --no-cache-dir -r requirements-monitoring.txt && \
+    pip uninstall -y setuptools wheel pip
 
 COPY scripts/runtime_security.py ./scripts/
 COPY scripts/runtime_metrics.py ./scripts/
