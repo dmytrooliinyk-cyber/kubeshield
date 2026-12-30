@@ -1,22 +1,20 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-RUN groupadd --gid 10001 kubeshield && \
-    useradd --uid 10001 \
-    --gid 10001 \
-    --no-create-home \
-    --shell /usr/sbin/nologin \
-    kubeshield
+RUN apk upgrade --no-cache
+
+RUN addgroup -g 10001 kubeshield && \
+    adduser -u 10001 -G kubeshield -H -D -s /sbin/nologin kubeshield
 
 COPY requirements.txt .
 
-RUN python -m pip install --no-cache-dir --upgrade pip "setuptools>=84.1.0"
-
-RUN pip install --no-cache-dir -r requirements.txt
+# pip bundles an old setuptools and is not needed at runtime
+RUN pip install --no-cache-dir -r requirements.txt && \
+    pip uninstall -y setuptools wheel pip
 
 COPY main.py database.py models.py incidents.py ./
 
