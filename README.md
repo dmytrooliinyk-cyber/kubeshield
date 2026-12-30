@@ -273,16 +273,10 @@ python scripts/api_test.py --url http://127.0.0.1:18080
 
 ## Known issues
 
-Trivy still reports vulnerabilities in the container images, including findings related to Debian packages without available fixes.
-
-The pip and setuptools versions were updated during remediation. However, Trivy continued to report an older setuptools version than the one installed inside the containers. This also occurred during a separate root filesystem scan.
-
-The discrepancy remains unresolved. The findings have not been excluded from the security scans.
-
-The container vulnerability gate may still fail until these findings are addressed.
-
-KubeShield is a local learning project. It does not currently include production authentication, high availability or a full live Kubernetes monitoring deployment.
-
+The images used to be based on Debian slim. Trivy reported 51 HIGH findings in system
+packages without available fixes, and one in an old setuptools copy bundled inside pip.
+I switched both images to Alpine and removed pip after installing the packages. On
+30 December 2026 Trivy reported 0 findings, but new ones can appear later.
 ## Author
 
 Dmytro Oliinyk
